@@ -1,0 +1,24 @@
+{
+  "name": "Frases IA",
+  "short_name": "Frases",
+  "description": "Gerador de frases para TikTok e Instagram Reels",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#f4efe6",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='24' fill='%23f4efe6'/><text y='140' x='10' font-size='130' font-family='Georgia,serif' font-weight='bold' fill='%231a1a1a'>FR</text><text y='140' x='100' font-size='130' font-family='Georgia,serif' font-weight='bold' fill='%23bf4a18'>AS</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='64' fill='%23f4efe6'/><text y='380' x='20' font-size='350' font-family='Georgia,serif' font-weight='bold' fill='%231a1a1a'>FR</text><text y='380' x='265' font-size='350' font-family='Georgia,serif' font-weight='bold' fill='%23bf4a18'>AS</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["productivity", "social"],
+  "lang": "pt-BR"
+}

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frases</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4efe6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Frases IA">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f4efe6'/><text y='72' x='8' font-size='68' font-family='serif' font-weight='bold' fill='%231a1a1a'>FR</text><text y='72' x='52' font-size='68' font-family='serif' font-weight='bold' fill='%23bf4a18'>AS</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f4efe6;--surf:#ede7d9;--brd:#d6ceba;--acc:#1a1a1a;--fire:#bf4a18;--txt:#1a1a1a;--muted:#8a8070;--soft:#c0b8a8}
+body{background:var(--bg);color:var(--txt);font-family:'Instrument Sans',sans-serif;min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.hdr{padding:22px 20px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:flex-end;justify-content:space-between}
+.hdr-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,9vw,4rem);line-height:.9}
+.hdr-title span{color:var(--fire)}
+.hdr-sub{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);padding-bottom:3px}
+
+/* SEÇÃO */
+.sec{padding:14px 20px;border-bottom:1px solid var(--brd)}
+.sec-lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+
+/* IDIOMA */
+.id-row{display:flex;gap:8px}
+.id-btn{flex:1;background:var(--surf);border:1px solid var(--brd);border-radius:6px;padding:10px 6px;cursor:pointer;text-align:center;transition:all .15s}
+.id-btn:hover{border-color:var(--acc)}
+.id-btn.on{background:var(--acc);border-color:var(--acc)}
+.id-flag{font-size:1.3rem;display:block;margin-bottom:3px}
+.id-nome{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:block}
+.id-btn.on .id-nome{color:#888}
+
+/* ESTILOS */
+.est-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.est-row::-webkit-scrollbar{display:none}
+.est-btn{flex-shrink:0;background:var(--surf);border:1px solid var(--brd);border-radius:6px;padding:9px 12px;cursor:pointer;text-align:left;transition:all .15s;min-width:88px}
+.est-btn:hover{border-color:var(--acc)}
+.est-btn.on{background:var(--acc);border-color:var(--acc)}
+.est-btn.on .en{color:var(--bg)}
+.est-btn.on .ed{color:#666}
+.en{font-family:'Bebas Neue',sans-serif;font-size:.88rem;color:var(--txt);display:block}
+.ed{font-size:.58rem;color:var(--muted);margin-top:2px;display:block;line-height:1.3}
+
+/* TEMAS */
+.temas{display:flex;flex-wrap:wrap;gap:6px}
+.t-btn{background:none;border:1px solid var(--brd);color:var(--muted);padding:5px 11px;font-family:'Instrument Sans',sans-serif;font-size:.72rem;border-radius:100px;cursor:pointer;transition:all .15s}
+.t-btn:hover{border-color:var(--acc);color:var(--acc)}
+.t-btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.t-btn.todos.on{background:var(--fire);border-color:var(--fire)}
+
+/* QUANTIDADE */
+.qtd-row{display:flex;align-items:center;gap:12px}
+.qtd-b{width:32px;height:32px;background:none;border:1px solid var(--brd);border-radius:50%;font-size:1.1rem;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s;font-family:'Instrument Sans',sans-serif}
+.qtd-b:hover{border-color:var(--acc)}
+.qtd-n{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--fire);min-width:34px;text-align:center;line-height:1}
+.qtd-lbl{font-size:.72rem;color:var(--muted)}
+
+/* TOGGLES */
+.tog-grid{display:flex;flex-direction:column;gap:14px}
+.tog-row{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:12px}
+.tog-info{flex:1}
+.tog-title{font-size:.8rem;color:var(--txt)}
+.tog-sub{font-size:.64rem;color:var(--muted);margin-top:2px;line-height:1.3}
+.sw{width:40px;height:22px;background:var(--brd);border-radius:100px;position:relative;transition:background .2s;flex-shrink:0}
+.sw.on{background:var(--fire)}
+.sw-k{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px #0003}
+.sw.on .sw-k{left:21px}
+
+/* CHAT */
+.chat-tog{background:none;border:none;font-family:'Instrument Sans',sans-serif;font-size:.68rem;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;text-transform:uppercase;letter-spacing:1.5px}
+.c-arr{transition:transform .2s;display:inline-block}
+.chat-tog.open .c-arr{transform:rotate(90deg)}
+.chat-box{display:none;margin-top:11px;flex-direction:column;gap:7px}
+.chat-box.open{display:flex}
+.chat-row{display:flex;gap:7px}
+.chat-inp{flex:1;background:var(--surf);border:1px solid var(--brd);border-radius:3px;padding:9px 12px;font-family:'Instrument Sans',sans-serif;font-size:.8rem;color:var(--txt);outline:none}
+.chat-inp:focus{border-color:var(--acc)}
+.chat-inp::placeholder{color:var(--soft)}
+.chat-ok{background:var(--acc);border:none;color:var(--bg);padding:9px 14px;font-family:'Instrument Sans',sans-serif;font-size:.76rem;font-weight:500;cursor:pointer;border-radius:3px;transition:opacity .15s}
+.chat-ok:disabled{opacity:.35;cursor:not-allowed}
+.chat-rep{background:var(--surf);border-left:2px solid var(--fire);padding:8px 12px;font-size:.76rem;color:var(--txt);line-height:1.5;display:none;border-radius:0 3px 3px 0;font-style:italic}
+.chat-rep.open{display:block}
+
+/* GERAR */
+.gbar{padding:14px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-g{background:var(--fire);border:none;color:#fff;padding:13px 26px;font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:1.5px;cursor:pointer;border-radius:3px;display:flex;align-items:center;gap:8px;transition:opacity .15s,transform .1s}
+.btn-g:hover{opacity:.88;transform:translateY(-1px)}
+.btn-g:active{transform:scale(.97)}
+.btn-g:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.spin{width:13px;height:13px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.btn-g.loading .spin{display:block}
+.btn-g.loading .glbl{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn-s{background:none;border:1px solid var(--brd);color:var(--muted);padding:13px 14px;font-family:'Instrument Sans',sans-serif;font-size:.72rem;cursor:pointer;border-radius:3px;transition:all .15s;display:none}
+.btn-s:hover{border-color:var(--acc);color:var(--acc)}
+.btn-s.show{display:block}
+.btn-s.done{border-color:var(--fire);color:var(--fire)}
+
+/* LISTA */
+.lista{padding:0 20px;margin-top:18px}
+.fitem{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--brd);animation:fadeup .3s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fnum{font-family:'Bebas Neue',sans-serif;font-size:.82rem;color:var(--soft);min-width:26px;padding-top:3px;flex-shrink:0}
+.fcorpo{flex:1;min-width:0}
+.ftag{font-size:.56rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--fire);font-weight:500;margin-bottom:4px}
+.ftxt{font-size:.92rem;font-weight:300;line-height:1.65;color:var(--txt);margin-bottom:9px}
+.fextras{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.fextra{display:flex;gap:6px;align-items:flex-start}
+.fex-ico{font-size:.75rem;flex-shrink:0;padding-top:1px}
+.fex-txt{font-size:.7rem;color:var(--muted);line-height:1.4;font-style:italic}
+.fex-txt b{color:var(--txt);font-style:normal;font-weight:500}
+.facoes{display:flex;gap:6px;flex-wrap:wrap}
+.btn-cp{background:none;border:1px solid var(--brd);color:var(--muted);padding:5px 10px;font-size:.65rem;cursor:pointer;border-radius:100px;transition:all .15s;font-family:'Instrument Sans',sans-serif;white-space:nowrap}
+.btn-cp:hover{border-color:var(--fire);color:var(--fire)}
+.btn-cp.ok{border-color:var(--fire);color:var(--fire);background:#bf4a1811}
+
+/* EMPTY/ERROR */
+.empty{text-align:center;padding:60px 20px;color:var(--soft)}
+.empty-ico{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:var(--brd);display:block;line-height:1;margin-bottom:8px}
+.empty p{font-size:.78rem}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-title">FRA<span>SES</span></div>
+  <div class="hdr-sub" id="hdrSub">gerador IA</div>
+</div>
+
+<!-- IDIOMA -->
+<div class="sec">
+  <div class="sec-lbl" id="lblIdioma">idioma</div>
+  <div class="id-row">
+    <button class="id-btn on" data-lang="pt" onclick="setLang(this)">
+      <span class="id-flag">🇧🇷</span><span class="id-nome">Português</span>
+    </button>
+    <button class="id-btn" data-lang="es" onclick="setLang(this)">
+      <span class="id-flag">🇪🇸</span><span class="id-nome">Español</span>
+    </button>
+    <button class="id-btn" data-lang="en" onclick="setLang(this)">
+      <span class="id-flag">🇺🇸</span><span class="id-nome">English</span>
+    </button>
+  </div>
+</div>
+
+<!-- ESTILO -->
+<div class="sec">
+  <div class="sec-lbl" id="lblEstilo">estilo do criador</div>
+  <div class="est-row">
+    <button class="est-btn on" data-est="eogrilo" onclick="setEst(this)"><span class="en">_eogrilo</span><span class="ed">espelho, casual</span></button>
+    <button class="est-btn" data-est="s1lvyz" onclick="setEst(this)"><span class="en">s1lvyz</span><span class="ed">intenso, real</span></button>
+    <button class="est-btn" data-est="lnzin5" onclick="setEst(this)"><span class="en">ln.zin5</span><span class="ed">rua, colorido</span></button>
+    <button class="est-btn" data-est="andrade" onclick="setEst(this)"><span class="en">andrade</span><span class="ed">escola, caps</span></button>
+    <button class="est-btn" data-est="damidia" onclick="setEst(this)"><span class="en">damidia</span><span class="ed">amor direto</span></button>
+    <button class="est-btn" data-est="vtsafadex" onclick="setEst(this)"><span class="en">vtsafadex</span><span class="ed">p&b, reflexão</span></button>
+    <button class="est-btn" data-est="kznreels" onclick="setEst(this)"><span class="en">kznreels</span><span class="ed">anime + vida</span></button>
+    <button class="est-btn" data-est="isaqdrx" onclick="setEst(this)"><span class="en">isaqdrx</span><span class="ed">frase única</span></button>
+    <button class="est-btn" data-est="livre" onclick="setEst(this)"><span class="en">livre</span><span class="ed">mistura tudo</span></button>
+  </div>
+</div>
+
+<!-- TEMAS -->
+<div class="sec">
+  <div class="sec-lbl" id="lblTemas">temas</div>
+  <div class="temas" id="temasWrap">
+    <button class="t-btn todos on" data-tema="todos" onclick="togTema(this)" id="tbTodos">✦ todos</button>
+    <button class="t-btn" data-tema="humor" onclick="togTema(this)">humor</button>
+    <button class="t-btn" data-tema="desabafo" onclick="togTema(this)">desabafo</button>
+    <button class="t-btn" data-tema="reflexão" onclick="togTema(this)">reflexão</button>
+    <button class="t-btn" data-tema="romantismo" onclick="togTema(this)">romantismo</button>
+    <button class="t-btn" data-tema="ambição" onclick="togTema(this)">ambição</button>
+    <button class="t-btn" data-tema="amizade" onclick="togTema(this)">amizade</button>
+    <button class="t-btn" data-tema="solidão" onclick="togTema(this)">solidão</button>
+    <button class="t-btn" data-tema="madrugada" onclick="togTema(this)">madrugada</button>
+    <button class="t-btn" data-tema="escola" onclick="togTema(this)">escola</button>
+    <button class="t-btn" data-tema="fé" onclick="togTema(this)">fé</button>
+    <button class="t-btn" data-tema="dinheiro" onclick="togTema(this)">dinheiro</button>
+    <button class="t-btn" data-tema="mágoa" onclick="togTema(this)">mágoa</button>
+    <button class="t-btn" data-tema="autoconhecimento" onclick="togTema(this)">autoconhecimento</button>
+    <button class="t-btn" data-tema="anime" onclick="togTema(this)">anime</button>
+    <button class="t-btn" data-tema="música" onclick="togTema(this)">música</button>
+    <button class="t-btn" data-tema="ciúmes" onclick="togTema(this)">ciúmes</button>
+    <button class="t-btn" data-tema="overthinking" onclick="togTema(this)">overthinking</button>
+  </div>
+</div>
+
+<!-- QUANTIDADE -->
+<div class="sec">
+  <div class="sec-lbl" id="lblQtd">quantidade</div>
+  <div class="qtd-row">
+    <button class="qtd-b" onclick="chQtd(-1)">−</button>
+    <div class="qtd-n" id="qtdN">10</div>
+    <button class="qtd-b" onclick="chQtd(1)">+</button>
+    <span class="qtd-lbl" id="lblFrases">frases</span>
+  </div>
+</div>
+
+<!-- EXTRAS -->
+<div class="sec">
+  <div class="sec-lbl" id="lblExtras">extras para engajamento</div>
+  <div class="tog-grid">
+    <div class="tog-row" onclick="togOpt('musica')">
+      <div class="tog-info">
+        <div class="tog-title" id="ttMusica">♪ sugestão de música</div>
+        <div class="tog-sub" id="tsMusica">música em alta no TikTok/Insta que combina com a frase</div>
+      </div>
+      <div class="sw on" id="swMusica"><div class="sw-k"></div></div>
+    </div>
+    <div class="tog-row" onclick="togOpt('imagem')">
+      <div class="tog-info">
+        <div class="tog-title" id="ttImagem">📷 sugestão de imagem/vídeo</div>
+        <div class="tog-sub" id="tsImagem">ideia do visual pra gravar junto com a frase</div>
+      </div>
+      <div class="sw on" id="swImagem"><div class="sw-k"></div></div>
+    </div>
+    <div class="tog-row" onclick="togOpt('erro')">
+      <div class="tog-info">
+        <div class="tog-title" id="ttErro">✏️ erro ortográfico proposital</div>
+        <div class="tog-sub" id="tsErro">erro sutil pra galera comentar corrigindo e bombar</div>
+      </div>
+      <div class="sw" id="swErro"><div class="sw-k"></div></div>
+    </div>
+    <div class="tog-row" onclick="togOpt('gatilho')">
+      <div class="tog-info">
+        <div class="tog-title" id="ttGatilho">🔥 gatilho de interação</div>
+        <div class="tog-sub" id="tsGatilho">call-to-action pra aumentar comentários e compartilhamentos</div>
+      </div>
+      <div class="sw on" id="swGatilho"><div class="sw-k"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="sec">
+  <button class="chat-tog" id="chatTog" onclick="togChat()">
+    <span class="c-arr">›</span> <span id="lblChat">ajustar estilo com IA</span>
+  </button>
+  <div class="chat-box" id="chatBox">
+    <div class="chat-row">
+      <input class="chat-inp" id="chatInp" placeholder="ex: quero frases mais melancólicas..." />
+      <button class="chat-ok" id="chatOk" onclick="sendChat()">ok</button>
+    </div>
+    <div class="chat-rep" id="chatRep"></div>
+  </div>
+</div>
+
+<!-- GERAR -->
+<div class="gbar">
+  <button class="btn-g" id="btnG" onclick="gerar()">
+    <div class="spin"></div>
+    <span class="glbl" id="lblGerar">gerar frases</span>
+  </button>
+  <button class="btn-s" id="btnCopTudo" onclick="copTudo()"><span id="lblCopTudo">copiar tudo</span></button>
+  <button class="btn-s" id="btnBaixar" onclick="baixar()">↓ .txt</button>
+</div>
+
+<div class="lista" id="lista">
+  <div class="empty">
+    <span class="empty-ico">✦</span>
+    <p id="lblEmpty">escolha o estilo e clica em gerar</p>
+  </div>
+</div>
+
+<script>
+// ─── ESTADO ───────────────────────────────────────────────
+let qtd = 10;
+let lang = 'pt';
+let estilo = 'eogrilo';
+let temas = ['todos'];
+let chatExtra = '';
+let geradas = [];
+const opts = { musica: true, imagem: true, erro: false, gatilho: true };
+
+// ─── TRADUÇÕES DA INTERFACE ────────────────────────────────
+const UI = {
+  pt: {
+    hdrSub:'gerador IA', lblIdioma:'idioma', lblEstilo:'estilo do criador',
+    lblTemas:'temas', lblQtd:'quantidade', lblFrases:'frases',
+    lblExtras:'extras para engajamento',
+    ttMusica:'♪ sugestão de música', tsMusica:'música em alta no TikTok/Insta que combina com a frase',
+    ttImagem:'📷 sugestão de imagem/vídeo', tsImagem:'ideia do visual pra gravar junto com a frase',
+    ttErro:'✏️ erro ortográfico proposital', tsErro:'erro sutil pra galera comentar corrigindo e bombar',
+    ttGatilho:'🔥 gatilho de interação', tsGatilho:'call-to-action pra aumentar comentários e compartilhamentos',
+    lblChat:'ajustar estilo com IA', chatPh:'ex: quero frases mais melancólicas...',
+    lblGerar:'gerar frases', lblCopTudo:'copiar tudo',
+    lblEmpty:'escolha o estilo e clica em gerar',
+    erroGerar:'erro ao gerar, tenta de novo',
+    copFrase:'copiar frase', copMusica:'copiar música', copCTA:'copiar CTA', copiado:'copiado!',
+    tbTodos:'✦ todos',
+    langFrases:'português brasileiro',
+    estiloDesc:{eogrilo:'espelho, casual',s1lvyz:'intenso, real',lnzin5:'rua, colorido',andrade:'escola, caps',damidia:'amor direto',vtsafadex:'p&b, reflexão',kznreels:'anime + vida',isaqdrx:'frase única',livre:'mistura tudo'},
+    temaLabels:{humor:'humor',desabafo:'desabafo',reflexão:'reflexão',romantismo:'romantismo',ambição:'ambição',amizade:'amizade',solidão:'solidão',madrugada:'madrugada',escola:'escola',fé:'fé',dinheiro:'dinheiro',mágoa:'mágoa',autoconhecimento:'autoconhecimento',anime:'anime',música:'música',ciúmes:'ciúmes',overthinking:'overthinking'}
+  },
+  es: {
+    hdrSub:'generador IA', lblIdioma:'idioma', lblEstilo:'estilo del creador',
+    lblTemas:'temas', lblQtd:'cantidad', lblFrases:'frases',
+    lblExtras:'extras para engagement',
+    ttMusica:'♪ sugerencia de música', tsMusica:'música popular en TikTok/Instagram que combina con la frase',
+    ttImagem:'📷 sugerencia de imagen/video', tsImagem:'idea visual para grabar junto con la frase',
+    ttErro:'✏️ error ortográfico intencional', tsErro:'error sutil para que la gente comente corrigiéndote',
+    ttGatilho:'🔥 gatillo de interacción', tsGatilho:'call-to-action para aumentar comentarios y compartidos',
+    lblChat:'ajustar estilo con IA', chatPh:'ej: quiero frases más melancólicas...',
+    lblGerar:'generar frases', lblCopTudo:'copiar todo',
+    lblEmpty:'elige el estilo y dale a generar',
+    erroGerar:'error al generar, intenta de nuevo',
+    copFrase:'copiar frase', copMusica:'copiar música', copCTA:'copiar CTA', copiado:'¡copiado!',
+    tbTodos:'✦ todos',
+    langFrases:'español',
+
+    estiloDesc:{eogrilo:'espejo, casual',s1lvyz:'intenso, real',lnzin5:'calle, colorido',andrade:'escuela, caps',damidia:'amor directo',vtsafadex:'p&b, reflexión',kznreels:'anime + vida',isaqdrx:'frase única',livre:'mezcla todo'},
+    temaLabels:{humor:'humor',desabafo:'desahogo',reflexão:'reflexión',romantismo:'romance',ambição:'ambición',amizade:'amistad',solidão:'soledad',madrugada:'madrugada',escola:'escuela',fé:'fe',dinheiro:'dinero',mágoa:'dolor',autoconhecimento:'autoconocimiento',anime:'anime',música:'música',ciúmes:'celos',overthinking:'overthinking'}
+  },
+  en: {
+    hdrSub:'AI generator', lblIdioma:'language', lblEstilo:'creator style',
+    lblTemas:'themes', lblQtd:'quantity', lblFrases:'phrases',
+    lblExtras:'engagement extras',
+    ttMusica:'♪ music suggestion', tsMusica:'trending song on TikTok/Instagram that fits the phrase vibe',
+    ttImagem:'📷 image/video suggestion', tsImagem:'visual idea to record along with the phrase',
+    ttErro:'✏️ intentional spelling mistake', tsErro:'subtle typo so people comment correcting you',
+    ttGatilho:'🔥 interaction trigger', tsGatilho:'call-to-action to boost comments and shares',
+    lblChat:'adjust style with AI', chatPh:'e.g.: I want more melancholic phrases...',
+    lblGerar:'generate phrases', lblCopTudo:'copy all',
+    lblEmpty:'choose a style and hit generate',
+    erroGerar:'error generating, try again',
+    copFrase:'copy phrase', copMusica:'copy music', copCTA:'copy CTA', copiado:'copied!',
+    tbTodos:'✦ all',
+    langFrases:'English',
+
+    estiloDesc:{eogrilo:'mirror, casual',s1lvyz:'intense, real',lnzin5:'street, colorful',andrade:'school, caps',damidia:'love, direct',vtsafadex:'b&w, reflection',kznreels:'anime + life',isaqdrx:'single phrase',livre:'mix it all'},
+    temaLabels:{humor:'humor',desabafo:'venting',reflexão:'reflection',romantismo:'romance',ambição:'ambition',amizade:'friendship',solidão:'loneliness',madrugada:'late night',escola:'school',fé:'faith',dinheiro:'money',mágoa:'heartbreak',autoconhecimento:'self-knowledge',anime:'anime',música:'music',ciúmes:'jealousy',overthinking:'overthinking'}
+  }
+};
+
+function applyUI() {
+  const t = UI[lang];
+  ['hdrSub','lblIdioma','lblEstilo','lblTemas','lblQtd','lblFrases','lblExtras',
+   'ttMusica','tsMusica','ttImagem','tsImagem','ttErro','tsErro','ttGatilho','tsGatilho',
+   'lblChat','lblGerar','lblCopTudo','lblEmpty'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t[id] || '';
+  });
+  const chatInp = document.getElementById('chatInp');
+  if (chatInp) chatInp.placeholder = t.chatPh;
+  const tbTodos = document.getElementById('tbTodos');
+  if (tbTodos) tbTodos.textContent = t.tbTodos;
+  // Traduz labels dos temas se existir mapa
+  if (t.temaLabels) {
+    document.querySelectorAll('.t-btn:not(.todos)').forEach(btn => {
+      const key = btn.dataset.tema;
+      if (t.temaLabels[key]) btn.textContent = t.temaLabels[key];
+    });
+  }
+  // Traduz descriptions dos estilos se existir mapa
+  if (t.estiloDesc) {
+    document.querySelectorAll('.est-btn').forEach(btn => {
+      const key = btn.dataset.est;
+      const ed = btn.querySelector('.ed');
+      if (ed && t.estiloDesc[key]) ed.textContent = t.estiloDesc[key];
+    });
+  }
+}
+
+// ─── ESTILOS (prompts) ─────────────────────────────────────
+const ESTILOS = {
+  eogrilo: `You are generating phrases in the style of Brazilian Instagram/Reels creator _eogrilo.
+STYLE SIGNATURE: Short, raw, first-person thoughts said out loud — like talking to yourself in the mirror or a voice memo at 2am. Never trying to sound deep. Lowercase, casual spelling, sometimes cuts mid-thought. Feels like a personal diary entry made public. The phrase hits because it's TOO relatable, not because it's poetic.
+TONE: calm, a little sad, honest, like "I'm fine but I'm not fine"
+SENTENCE STRUCTURE: usually one sentence, max two. Never starts with capital. Often uses "mas", "tipo", "na verdade", "q"
+REAL EXAMPLES (study these patterns):
+- "eu quero desaparecer toda hora, mas na verdade o que eu realmente queria, era ser encontrado, escutado, e entendido."
+- "odeio quando as pessoas têm uma narrativa errada sobre mim, tipo, tu nem me conhece."
+- phrase is written as if nobody was supposed to read it, but everyone feels it`,
+
+  s1lvyz: `You are generating phrases in the style of Brazilian Reels creator s1lvyz.
+STYLE SIGNATURE: Intense, heavy, direct. About love turning toxic, betrayal, loneliness, the dark side of feeling too much. Not poetic — blunt. Written like a confession or a text you never sent. Uses "q" instead of "que", cuts words short.
+TONE: emotional weight, controlled anger, late night energy
+SENTENCE STRUCTURE: one strong statement or a short ironic observation. Often starts with "meu", "eu", "vc"
+REAL EXAMPLES:
+- "meu lado tóxico é deixar doer até perder o interesse e no final fingir q nunca te conheci."
+- "eu faço questão de não deixar ninguém sozinho, mas no fim, quem sempre acaba ficando sozinho sou eu."
+- "vc mudou tanto, e eu já n te conheço mais."
+- "Se outro homem estiver te chamando atenção, me deixe sozinho, prefiro sentir a dor de perder do que estar com alguém que deseja outra pessoa."`,
+
+  lnzin5: `You are generating phrases in the style of Brazilian Reels creator ln.zin5 (also known as In.zin5).
+STYLE SIGNATURE: Street energy meets absurd humor meets romance. The phrase is always a funny/relatable situation described cinematically — like a movie scene from real life. Often uses the format "Eu [doing something stupid/funny]" or a contrast "X... mas Y". References headphones, music, money, clothes, vibes. Uses "pq", "q", "vc".
+TONE: young, cool, self-aware humor, never takes itself seriously
+SENTENCE STRUCTURE: setup + punchline OR ironic observation about everyday life. Can be 1-2 sentences.
+REAL EXAMPLES:
+- "eu na primeira oportunidade indo gastar o dinheiro q prometi que ia ajuntar"
+- "Eu indo falar que minha mãe não deixou eu ir (Nem perguntei a ela)"
+- "Traição é algo sem lógica, pq vc faz a pessoa se apaixonar por vc se vc vai quebrar o coração dela?"
+- "Não tenho Alzheimer, mas chego bem perto de ter procurando uma música pro story"
+- "O fone de ouvido melhora totalmente meu dia"`,
+
+  andrade: `You are generating phrases in the style of Brazilian Reels creator andrade00x_.
+STYLE SIGNATURE: School life, teen romance, funny everyday situations written in mixed caps and lowercase. Dramatic but in a teen way. Each line breaks mid-phrase (like reading a Reel with text appearing line by line). Random capitalization mid-sentence for emphasis. Heart emojis in some. References school, crush, sleep, studying vs not studying.
+TONE: excited teen energy, funny, a little dramatic, loveable
+SENTENCE STRUCTURE: multi-line, each line short (3-5 words), caps used for emphasis mid-sentence. Reads like a PowerPoint presentation of feelings.
+REAL EXAMPLES:
+- "Nunca vou
+Entender o porque
+As pessoas ficãm
+traindo, Mn
+N é só terminar
+Pra que isso"
+- "Não importa
+o quanto
+Eu durma sempre
+vou tá
+Com olheiras
+e com muito sono"
+- "Queria ser
+viciado em
+estudar como
+eu sou viciado
+em ouvir minhas
+músicas"
+- "É de carinho em
+Carinho que eu
+Vou virando seu
+Amorzinho ❤️"
+NOTE: use \n to break lines inside the phrase to simulate the Reel text style.`,
+
+  damidia: `You are generating phrases in the style of Brazilian Reels creator _damidia7e7_ and similar "amor direto" creators.
+STYLE SIGNATURE: Direct love declarations, jealousy explained with logic, total romantic dedication. Talks TO the person like they're reading it. The phrase has the energy of a declaration, not a vague quote. Sometimes starts with "Ciúmes?" or a question that hooks. References loyalty, freedom, trust.
+TONE: passionate, possessive but self-aware, direct, romantic
+SENTENCE STRUCTURE: 1-2 sentences. Often starts with the feeling, then explains it. Uses "vc", "te", "pra".
+REAL EXAMPLES:
+- "Ciúmes? Tenho, mas não vou te proibir de nada, até porque sua liberdade vai me mostrar sua lealdade."
+- "amo pessoas que despertam meu modo falante, tipo, eu sou tão na minha."`,
+
+  vtsafadex: `You are generating phrases in the style of Brazilian Reels creator vtsafadex22.
+STYLE SIGNATURE: Black and white mirror selfie energy. Heavy reflection on self-improvement, staying calm under pressure, loyalty, not competing with others. Mature, grounded, masculine tone. Like advice a quiet strong person would give himself. Uses "..." sometimes. Lowercase mostly.
+TONE: stoic, real, measured — not aggressive, not soft. Thinks before speaking.
+SENTENCE STRUCTURE: one impactful statement. No irony. No humor. Just truth.
+REAL EXAMPLES:
+- "maior talento de um homem é manter a calma mesmo vivenciando o caos.."
+- "eu faço questão de não deixar ninguém sozinho, mas no fim, quem sempre acaba ficando sozinho sou eu."
+- "Enquanto muitos competem com os outros, eu to competindo comigo mesmo e tentando evoluir um pouco mais a cada dia."
+- "Você é apenas um mnr que tem uma vibe diferente.."`,
+
+  kznreels: `You are generating phrases in the style of Brazilian Reels creator kznreels_067reserva.
+STYLE SIGNATURE: Anime and series characters used as emotional mirrors for real life. The format is usually: reference a character's situation or trait, then connect it to real life pain, love, or humor. Sometimes pure anime romance applied to a real person. Sometimes ironic (using a tough character to describe a weak moment). Dark humor about loneliness.
+TONE: nerd + emotion, young, mixes deep with funny
+SENTENCE STRUCTURE: starts with character reference OR real-life situation, then the twist. Often long for kznreels style (2-3 sentences).
+REAL EXAMPLES:
+- "Te entendo kakashi, por trás de todo sorriso guarda o que você já passou."
+- "Eu te carregaria nas costas, me jogaria no castelo infinito, viraria areia pra te proteger, te esperaria por 3mil anos, te pediria em casamento no torneio do poder, mas você não entenderia..."
+- "Quando me chamam de estranho por estar falando sozinho, mas eu só to falando cm meu shinigami"
+- "Crescer, é finalmente entender o lado de Gabriel agreste."`,
+
+  isaqdrx: `You are generating phrases in the style of Brazilian Reels creator isaqdrx.
+STYLE SIGNATURE: ONE single phrase. Large text on screen. Mirror selfie or bedroom. The phrase is a raw 3am thought — either darkly funny or quietly vulnerable. No setup. No punchline. Just the thought, as-is. Uses "mais" instead of "mas" sometimes (intentional), "dnv", "msm", "q". Very short, hits immediately.
+TONE: half-funny half-sad, 3am energy, honest in a casual way
+SENTENCE STRUCTURE: maximum one sentence. Often 8-15 words. No explanation.
+REAL EXAMPLES:
+- "Pareço normal mais já tentei dormir dnv, pra voltar pro msm sonho."
+- "O som que vai ter quando eu voltar com o cabelo grande de novo."
+Write ONLY ONE short phrase per block. Keep it under 20 words.`,
+
+  livre: `You are generating phrases inspired by multiple Brazilian Reels/TikTok creators: _eogrilo (mirror thoughts), ln.zin5 (street humor), vtsafadex22 (stoic reflection), andrade00x_ (teen energy), kznreels (anime+life), isaqdrx (3am single phrase).
+Mix these styles freely. Each phrase should feel authentic to Brazilian youth social media — informal, relatable, never generic. Vary the energy: some funny, some heavy, some romantic. Use BR internet language naturally (q, vc, pq, msm, dnv, mds, mn).`
+};
+
+// ─── HANDLERS ─────────────────────────────────────────────
+function setLang(btn) {
+  document.querySelectorAll('.id-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  lang = btn.dataset.lang;
+  applyUI();
+}
+
+function setEst(btn) {
+  document.querySelectorAll('.est-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  estilo = btn.dataset.est;
+}
+
+function togTema(btn) {
+  if (btn.dataset.tema === 'todos') {
+    document.querySelectorAll('.t-btn:not(.todos)').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    temas = ['todos'];
+    return;
+  }
+  document.getElementById('tbTodos').classList.remove('on');
+  btn.classList.toggle('on');
+  temas = [...document.querySelectorAll('.t-btn.on:not(.todos)')].map(b => b.dataset.tema);
+  if (!temas.length) {
+    document.getElementById('tbTodos').classList.add('on');
+    temas = ['todos'];
+  }
+}
+
+function chQtd(d) {
+  qtd = Math.max(1, Math.min(30, qtd + d));
+  document.getElementById('qtdN').textContent = qtd;
+}
+
+const OPT_SW = { musica: 'swMusica', imagem: 'swImagem', erro: 'swErro', gatilho: 'swGatilho' };
+function togOpt(key) {
+  opts[key] = !opts[key];
+  const swEl = document.getElementById(OPT_SW[key]); if (swEl) swEl.classList.toggle('on', opts[key]);
+}
+
+function togChat() {
+  document.getElementById('chatTog').classList.toggle('open');
+  document.getElementById('chatBox').classList.toggle('open');
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInp');
+  const rep = document.getElementById('chatRep');
+  const btn = document.getElementById('chatOk');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  btn.disabled = true; btn.textContent = '...';
+  rep.classList.remove('open');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 200,
+        messages: [{ role: 'user', content: `You help a social media content creator. Reply in 1-2 lines in ${UI[lang].langFrases}, informally, confirming what you'll adjust in the next phrases. Message: "${msg}"` }]
+      })
+    });
+    const d = await r.json();
+    chatExtra = msg;
+    rep.textContent = d.content[0].text.trim();
+    rep.classList.add('open');
+  } catch(e) {
+    rep.textContent = UI[lang].erroGerar;
+    rep.classList.add('open');
+  }
+  btn.disabled = false; btn.textContent = 'ok';
+}
+
+// ─── GERAR ────────────────────────────────────────────────
+async function gerar() {
+  const btn = document.getElementById('btnG');
+  const lista = document.getElementById('lista');
+  btn.disabled = true; btn.classList.add('loading');
+  document.getElementById('btnCopTudo').classList.remove('show');
+  document.getElementById('btnBaixar').classList.remove('show');
+  lista.innerHTML = '';
+  geradas = [];
+
+  const temasTxt = temas.includes('todos') ? 'varied, use themes natural to the chosen style' : temas.join(', ');
+  const extraChat = chatExtra ? `\nUser adjustment: ${chatExtra}` : '';
+
+  // Monta prompt de extras com exemplo concreto
+  const extraLinhas = [];
+  if (opts.musica)  extraLinhas.push('MUSIC: Artist - Song name');
+  if (opts.imagem)  extraLinhas.push('VISUAL: short scene to film');
+  if (opts.gatilho) extraLinhas.push('CTA: short call-to-action');
+  const erroRule = opts.erro ? '\n- Add one subtle intentional spelling mistake in SOME phrases so people comment correcting you.' : '';
+
+  const extrasRulesBlock = extraLinhas.length > 0
+    ? '\n- RIGHT AFTER each phrase (still inside the same block, on the next lines), write:\n' + extraLinhas.map(l => '  ' + l).join('\n')
+    : '';
+
+  const exampleExtras = extraLinhas.length > 0 ? '\n' + extraLinhas.join('\n') : '';
+
+  const prompt = `${ESTILOS[estilo]}
+
+Generate exactly ${qtd} phrases in ${UI[lang].langFrases} for TikTok/Instagram Reels.
+Themes: ${temasTxt}${extraChat}
+
+FORMAT RULES - follow exactly:
+- Each block: theme tag + phrase on same line like [humor] phrase text here${extrasRulesBlock}${erroRule}
+- Separate each block with ONE blank line
+- NO markdown bold (**), NO dashes before labels, NO numbering, NO extra text
+- Output ONLY the blocks
+
+EXAMPLE OF ONE CORRECT BLOCK:
+[reflexao] sua frase aqui${exampleExtras}`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!r.ok) throw new Error('api error ' + r.status);
+    const d = await r.json();
+    if (!d.content || !d.content[0]) throw new Error('empty response');
+
+    const texto = d.content[0].text.trim();
+    const blocos = parseBlocos(texto);
+
+    if (!blocos.length) throw new Error('no phrases parsed');
+
+    blocos.forEach((b, i) => {
+      geradas.push(b);
+      lista.appendChild(renderCard(b, i));
+    });
+
+    document.getElementById('btnCopTudo').classList.add('show');
+    document.getElementById('btnBaixar').classList.add('show');
+
+  } catch(e) {
+    lista.innerHTML = `<div class="empty"><span class="empty-ico">!</span><p>${UI[lang].erroGerar}</p></div>`;
+    console.error('Gerar error:', e);
+  }
+
+  btn.disabled = false; btn.classList.remove('loading');
+}
+
+function cleanExtra(raw) {
+  // Remove markdown bold (**...**), list dashes, asterisks, then trim
+  return raw.replace(/\*\*/g, '').replace(/^[-–]\s*/, '').trim();
+}
+
+function stripExtraPrefix(linha, prefix) {
+  // Strips prefix like MUSIC: from line that may have **MUSIC:** or - MUSIC: or **- MUSIC:** etc.
+  // Returns the value after the prefix, or null if prefix not found
+  const clean = linha.replace(/\*\*/g, '').replace(/^[-–]\s*/, '').trim();
+  const upper = clean.toUpperCase();
+  if (upper.startsWith(prefix + ':')) {
+    return clean.slice(prefix.length + 1).trim();
+  }
+  return null;
+}
+
+function parseBlocos(texto) {
+  const linhas = texto.split('\n').map(l => l.trim());
+  const blocos = [];
+  let cur = null;
+
+  for (const linha of linhas) {
+    if (!linha) {
+      if (cur && cur.frase) { blocos.push(cur); cur = null; }
+      continue;
+    }
+
+    // detecta extras — aceita **MUSIC:**, - MUSIC:, **- MUSIC:** etc.
+    if (cur) {
+      const music  = stripExtraPrefix(linha, 'MUSIC');
+      const visual = stripExtraPrefix(linha, 'VISUAL');
+      const cta    = stripExtraPrefix(linha, 'CTA');
+      if (music  !== null) { cur.musica  = music;  continue; }
+      if (visual !== null) { cur.imagem  = visual; continue; }
+      if (cta    !== null) { cur.gatilho = cta;    continue; }
+    }
+
+    // detecta frase com tag [tema]
+    const match = linha.match(/^\[([^\]]+)\]\s*(.+)/);
+    if (match) {
+      if (cur && cur.frase) blocos.push(cur);
+      cur = { tema: match[1].toLowerCase(), frase: match[2].trim(), musica: '', imagem: '', gatilho: '' };
+      continue;
+    }
+
+    // linha sem tag mas com conteúdo — pode ser continuação ou frase sem tag
+    if (!cur && linha.length > 8) {
+      cur = { tema: '', frase: linha, musica: '', imagem: '', gatilho: '' };
+    }
+  }
+
+  if (cur && cur.frase) blocos.push(cur);
+  return blocos;
+}
+
+function renderCard(b, i) {
+  const t = UI[lang];
+  const item = document.createElement('div');
+  item.className = 'fitem';
+  item.style.animationDelay = `${i * 0.04}s`;
+
+  const num = document.createElement('div');
+  num.className = 'fnum';
+  num.textContent = String(i + 1).padStart(2, '0');
+
+  const corpo = document.createElement('div');
+  corpo.className = 'fcorpo';
+
+  if (b.tema) {
+    const tag = document.createElement('div');
+    tag.className = 'ftag';
+    tag.textContent = b.tema;
+    corpo.appendChild(tag);
+  }
+
+  const txt = document.createElement('div');
+  txt.className = 'ftxt';
+  txt.textContent = b.frase;
+  corpo.appendChild(txt);
+
+  if (b.musica || b.imagem || b.gatilho) {
+    const extras = document.createElement('div');
+    extras.className = 'fextras';
+    if (b.musica) extras.appendChild(mkExtra('♪', b.musica));
+    if (b.imagem) extras.appendChild(mkExtra('📷', b.imagem));
+    if (b.gatilho) extras.appendChild(mkExtra('🔥', `<b>CTA:</b> ${b.gatilho}`));
+    corpo.appendChild(extras);
+  }
+
+  const acoes = document.createElement('div');
+  acoes.className = 'facoes';
+
+  acoes.appendChild(mkBtn(t.copFrase, b.frase, t));
+  if (b.musica)  acoes.appendChild(mkBtn(t.copMusica, b.musica, t));
+  if (b.gatilho) acoes.appendChild(mkBtn(t.copCTA, b.gatilho, t));
+
+  corpo.appendChild(acoes);
+  item.appendChild(num);
+  item.appendChild(corpo);
+  return item;
+}
+
+function mkExtra(ico, html) {
+  const el = document.createElement('div');
+  el.className = 'fextra';
+  el.innerHTML = `<span class="fex-ico">${ico}</span><span class="fex-txt">${html}</span>`;
+  return el;
+}
+
+function mkBtn(label, txt, t) {
+  const btn = document.createElement('button');
+  btn.className = 'btn-cp';
+  btn.textContent = label;
+  btn.addEventListener('click', () => {
+    copiar(txt, () => {
+      btn.textContent = t.copiado; btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 2000);
+    });
+  });
+  return btn;
+}
+
+function copiar(txt, cb) {
+  const exec = () => { try { document.execCommand('copy'); cb(); } catch(e){} };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(cb).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); exec();
+      document.body.removeChild(ta);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.focus(); ta.select(); exec();
+    document.body.removeChild(ta);
+  }
+}
+
+function copTudo() {
+  const btn = document.getElementById('btnCopTudo');
+  const t = UI[lang];
+  const txt = geradas.map((b, i) => {
+    let s = `${i+1}. ${b.frase}`;
+    if (b.musica)  s += `\n   ♪ ${b.musica}`;
+    if (b.imagem)  s += `\n   📷 ${b.imagem}`;
+    if (b.gatilho) s += `\n   🔥 CTA: ${b.gatilho}`;
+    return s;
+  }).join('\n\n');
+  copiar(txt, () => {
+    btn.querySelector('#lblCopTudo').textContent = t.copiado; btn.classList.add('done');
+    setTimeout(() => { btn.querySelector('#lblCopTudo').textContent = t.lblCopTudo; btn.classList.remove('done'); }, 2000);
+  });
+}
+
+function baixar() {
+  const c = geradas.map((b, i) => {
+    let s = `${i+1}. [${b.tema}] ${b.frase}`;
+    if (b.musica)  s += `\n   Música: ${b.musica}`;
+    if (b.imagem)  s += `\n   Visual: ${b.imagem}`;
+    if (b.gatilho) s += `\n   CTA: ${b.gatilho}`;
+    return s;
+  }).join('\n\n');
+  const blob = new Blob([c], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'frases.txt'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// init
+applyUI();
+
+// ─── PWA INSTALL ──────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.style.display = 'none';
+  deferredPrompt = null;
+});
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+}
+function dismissPWA() {
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.style.display = 'none';
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<!-- PWA INSTALL BANNER -->
+<div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;color:#f4efe6;padding:14px 20px;z-index:999;align-items:center;gap:12px;border-top:1px solid #333">
+  <div style="flex:1">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px">instalar como app</div>
+    <div style="font-size:.65rem;color:#888;margin-top:2px">acesso rápido, sem navegador</div>
+  </div>
+  <button onclick="installPWA()" style="background:#bf4a18;border:none;color:#fff;padding:9px 18px;font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:1px;border-radius:4px;cursor:pointer">instalar</button>
+  <button onclick="dismissPWA()" style="background:none;border:none;color:#666;font-size:1.2rem;cursor:pointer;padding:4px 8px">✕</button>
+</div>
+</body>
+</html>
